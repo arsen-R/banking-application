@@ -1,6 +1,6 @@
-package com.arsen.userservice.component.annotation;
+package com.arsenr.component.annotation;
 
-import com.arsen.userservice.component.validation.PhoneNumberValidator;
+import com.arsenr.component.validation.PhoneNumberValidator;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 

@@ -1,6 +1,7 @@
 package com.arsen.userservice.model.entity;
 
 import com.arsen.userservice.model.enums.RoleName;
+import com.arsenr.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 

@@ -4,22 +4,58 @@ import com.arsen.userservice.model.enums.UserStatus;
 import jakarta.validation.constraints.Email;
 import lombok.Builder;
 
+import java.util.Date;
 import java.util.HashSet;
 import java.util.Set;
 
 public record UserDto(
         String id,
-        String username,
+        String authId,
+        String firstName,
+        String middleName,
+        String lastName,
         String email,
-        UserStatus userStatus,
-        UserProfileDto userProfile,
+        Date birthday,
+        String cellPhoneNumber,
         Set<RoleDto> roles
 ) {
-    public UserDto(String username, String email, UserStatus userStatus) {
-        this(null, username, email, userStatus, null, Set.of());
+    public UserDto(String authId,
+                   String firstName,
+                   String middleName,
+                   String lastName,
+                   String email,
+                   Date birthday,
+                   String cellPhoneNumber) {
+        this(null, authId, firstName, middleName, lastName, email, birthday, cellPhoneNumber, Set.of());
     }
 
-    public UserDto(String username, String email, UserStatus userStatus, UserProfileDto userProfile, Set<RoleDto> roles) {
-        this(null, username, email, userStatus, userProfile, roles);
+    public UserDto(String authId,
+                   String firstName,
+                   String lastName,
+                   String email,
+                   Date birthday,
+                   String cellPhoneNumber) {
+        this(null, authId, firstName, "", lastName, email, birthday, cellPhoneNumber, Set.of());
+    }
+
+    public UserDto(String authId,
+                   String firstName,
+                   String middleName,
+                   String lastName,
+                   String email,
+                   Date birthday,
+                   String cellPhoneNumber,
+                   Set<RoleDto> roles) {
+        this(null, authId, firstName, middleName, lastName, email, birthday, cellPhoneNumber, roles);
+    }
+
+    public UserDto(String authId,
+                   String firstName,
+                   String lastName,
+                   String email,
+                   Date birthday,
+                   String cellPhoneNumber,
+                   Set<RoleDto> roles) {
+        this(null, authId, firstName, "", lastName, email, birthday, cellPhoneNumber, roles);
     }
 }

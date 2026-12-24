@@ -8,7 +8,7 @@ spring:
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
-      ddl-Auto: update
+      ddl-Auto: create-drop
     defer-datasource-initialization: true
     showSql: true
     databasePlatform: org.hibernate.dialect.PostgreSQLDialect

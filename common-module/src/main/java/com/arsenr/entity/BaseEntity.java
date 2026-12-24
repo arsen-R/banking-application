@@ -1,4 +1,4 @@
-package com.arsen.authservice.model.entity;
+package com.arsenr.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;

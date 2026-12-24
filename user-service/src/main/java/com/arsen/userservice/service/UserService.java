@@ -13,7 +13,6 @@ public interface UserService {
     UserDto findUserByEmail(String email);
     UserDto createUser(CreateUserRequest createUserRequest);
     UserDto updateUserById(String userId, UserUpdateRequest userUpdateRequest);
-    UserDto changeCurrentPasswordByUserId(String userId, PasswordUpdateRequest passwordUpdateRequest);
     void deleteUserById(String userId);
     UserDto changeUserStatus(String userId, ChangeUserStatusRequest changeUserStatusRequest);
 }
