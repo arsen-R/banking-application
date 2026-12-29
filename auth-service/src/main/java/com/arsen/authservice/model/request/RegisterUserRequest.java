@@ -1,10 +1,14 @@
 package com.arsen.authservice.model.request;
 
-import com.arsen.common.model.component.annotation.CellPhoneNumber;
+import com.arsen.authservice.model.dto.RoleDto;
+import com.arsenr.component.annotation.CellPhoneNumber;
+import com.arsenr.model.request.AddressRequest;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 
 import java.util.Date;
+import java.util.Set;
 
 public record RegisterUserRequest(
         @NotBlank(message = "The username is required")
@@ -26,6 +30,9 @@ public record RegisterUserRequest(
         Date birthday,
         @NotBlank(message = "The cell phone number is required")
         @CellPhoneNumber
-        String cellPhoneNumber
+        String cellPhoneNumber,
+        @Valid
+        @NotNull(message = "The address is required")
+        AddressRequest address
 ) {
 }

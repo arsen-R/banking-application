@@ -1,8 +1,12 @@
 package com.arsen.userservice.repository;
 
+import com.arsen.userservice.model.entity.Address;
 import com.arsen.userservice.model.entity.User;
-import com.arsen.userservice.model.entity.UserProfile;
-import com.arsen.common.utils.DateUtil;
+import com.arsen.userservice.model.enums.UserStatus;
+import com.arsen.userservice.util.DateUtil;
+import com.arsenr.model.enums.CountryCode;
+import com.arsenr.model.enums.HomeType;
+import com.arsenr.model.enums.StateCode;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -12,7 +16,6 @@ import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
@@ -22,99 +25,123 @@ class UserRepositoryTest {
     private UserRepository userRepository;
 
     @Test
-    void testFindUserByUsernameShouldReturnUserWhenFoundByUsername() {
-        String authId = UUID.randomUUID().toString();
-        UserProfile userProfile = new UserProfile("Arsen", "Rodyk", DateUtil.asDate(LocalDate.of(2000, 2, 29)), "+12445483485");
-        User user = userRepository.save(new User(authId, userProfile));
-
-        Optional<User> savedUser = userRepository.findUserByAuthId(authId);
-
-        assertTrue(savedUser.isPresent());
-        assertEquals(user.getId(), savedUser.get().getId());
-        assertEquals(user.getAuthId(), savedUser.get().getAuthId());
-        assertEquals(user.getUserProfile(), savedUser.get().getUserProfile());
-    }
-
-    @Test
-    void testFindUserByUsernameShouldReturnEmptyWhenUsernameNotFound() {
-        String authId = UUID.randomUUID().toString();
-        String anotherAuthId = UUID.randomUUID().toString();
-        UserProfile userProfile = new UserProfile("Wei", "Chen", DateUtil.asDate(LocalDate.of(2000, 7, 12)), "+12562672771");
-        userRepository.save(new User(authId, userProfile));
-
-        Optional<User> savedUser = userRepository.findUserByAuthId(anotherAuthId);
-
-        assertTrue(savedUser.isEmpty());
-    }
-
-    @Test
     void testFindUserByEmailShouldReturnUserWhenFoundByEmail() {
         String authId = UUID.randomUUID().toString();
-        UserProfile userProfile = new UserProfile("Maria", "Rodriguez", DateUtil.asDate(LocalDate.of(1991, 8, 29)), "+12125550102");
-        User user = userRepository.save(new User(authId, "maria.rodriguez@example.com", userProfile));
-
-        Optional<User> savedUser = userRepository.findByIdentifier("maria.rodriguez@example.com");
+        User user = userRepository.save(new User(authId, "Maria", "Rodriguez",
+                "maria.rodriguez@example.test", DateUtil.asDate(LocalDate.of(1991, 8, 29)),
+                "+18135550102",
+                UserStatus.ACTIVE,
+                new Address("4102 Pine St", "Tampa", "Hillsborough County", "33602", StateCode.FL, CountryCode.US, HomeType.MAILING)
+        ));
+        Optional<User> savedUser = userRepository.findByEmail("maria.rodriguez@example.test");
 
         assertTrue(savedUser.isPresent());
         assertEquals(user.getId(), savedUser.get().getId());
-        assertEquals(user.getAuthId(), savedUser.get().getAuthId());
-        assertEquals(user.getUserProfile(), savedUser.get().getUserProfile());
+        assertEquals(user.getFirstName(), savedUser.get().getFirstName());
+        assertEquals(user.getLastName(), savedUser.get().getLastName());
+        assertEquals(user.getBirthday(), savedUser.get().getBirthday());
+        assertEquals(user.getCellPhoneNumber(), savedUser.get().getCellPhoneNumber());
     }
 
     @Test
     void testFindUserByEmailShouldReturnEmptyWhenEmailNotFound() {
         String authId = UUID.randomUUID().toString();
-        UserProfile userProfile = new UserProfile("Sofia", "Rossi", DateUtil.asDate(LocalDate.of(2003, 12, 31)), "+12125550110");
-        userRepository.save(new User(authId, "sofia.rossi@example.com", userProfile));
-
-        Optional<User> savedUser = userRepository.findByIdentifier("mario.rodriguez@example.com");
+        userRepository.save(new User(authId, "Sofia", "Rossi", "sofia.rossi@example.test",
+                DateUtil.asDate(LocalDate.of(2003, 12, 31)), "+16195550110",
+                UserStatus.ACTIVE,
+                new Address("1443 Cedar Ave", "San Diego", "San Diego County", "92101", StateCode.CA, CountryCode.US, HomeType.HOME)
+        ));
+        Optional<User> savedUser = userRepository.findByEmail("mario.rodriguez@example.com");
 
         assertTrue(savedUser.isEmpty());
     }
 
+
     @Test
-    void testExistsUserByUsernameShouldReturnTrueWhenUsernameExists() {
+    void testFindUserByAuthIdShouldReturnUserWhenAuthIdFound() {
         String authId = UUID.randomUUID().toString();
-        UserProfile userProfile = new UserProfile("Noah", "Williams", DateUtil.asDate(LocalDate.of(1965, 5, 21)), "+12125550116");
-        userRepository.save(new User(authId, userProfile));
 
-        boolean isUserExistsByUsername = userRepository.existsByAuthId(authId);
+        User user = new User(authId, "Morgan", "Vera", "morgan.vera1993@example.com",
+                DateUtil.asDate(LocalDate.of(1999, 6, 2)), "+1704550124",
+                UserStatus.ACTIVE,
+                new Address("7591 Pine St,", "Spokane", "Spokane County", "99201", StateCode.WA, CountryCode.US, HomeType.HOME)
+        );
+        userRepository.save(user);
+        Optional<User> savedUser = userRepository.findByAuthId(authId);
 
-        assertTrue(isUserExistsByUsername);
+        assertTrue(savedUser.isPresent());
+        assertEquals(user.getId(), savedUser.get().getId());
+        assertEquals(user.getFirstName(), savedUser.get().getFirstName());
+        assertEquals(user.getLastName(), savedUser.get().getLastName());
+        assertEquals(user.getBirthday(), savedUser.get().getBirthday());
+        assertEquals(user.getCellPhoneNumber(), savedUser.get().getCellPhoneNumber());
     }
 
     @Test
-    void testExistsUserByUsernameShouldReturnFalseWhenUsernameNotExists() {
+    void testFindUserByAuthIdShouldReturnNullWhenAuthIdNotFound() {
+        String authId = UUID.randomUUID().toString();
+        String fakeAuthId = UUID.randomUUID().toString();
+        userRepository.save(new User(authId, "Samuel", "Adeyemi", "david.kim@example.com",
+                DateUtil.asDate(LocalDate.of(1979, 3, 10)), "+16195550124",
+                UserStatus.ACTIVE,
+                new Address("1797 Maple St", "Atlanta", "Fulton County", "30301", StateCode.GA, CountryCode.US, HomeType.HOME)
+        ));
+        Optional<User> savedUser = userRepository.findByAuthId(fakeAuthId);
+
+        assertTrue(savedUser.isEmpty());
+    }
+
+
+    @Test
+    void testExistsUserByAuthIdShouldReturnTrueWhenAuthIdExists() {
+        String authId = UUID.randomUUID().toString();
+        userRepository.save(new User(authId, "Noah", "Williams", "noah.williams@example.test",
+                DateUtil.asDate(LocalDate.of(1965, 5, 21)), "+13125550116",
+                UserStatus.ACTIVE,
+                new Address("4562 Park Blvd", "Chicago", "Cook County", "60601", StateCode.IL, CountryCode.US, HomeType.HOME)
+        ));
+        boolean isUserExistsByAuthId = userRepository.existsByAuthId(authId);
+
+        assertTrue(isUserExistsByAuthId);
+    }
+
+    @Test
+    void testExistsUserByAuthIdShouldReturnFalseWhenAuthIdNotExists() {
         String authId = UUID.randomUUID().toString();
         String anotherAuthId = UUID.randomUUID().toString();
-        UserProfile userProfile = new UserProfile("Yuki", "Tanaka", DateUtil.asDate(LocalDate.of(1992, 9, 21)), "+12125550114");
-        userRepository.save(new User(authId, userProfile));
+        userRepository.save(new User(authId, "Yuki", "Tanaka", "yuki.tanaka@example.test",
+                DateUtil.asDate(LocalDate.of(1992, 9, 21)), "+13125550114",
+                UserStatus.ACTIVE,
+                new Address("4425 Lincoln St", "Worcester", "Worcester County", "01608", StateCode.MA, CountryCode.US, HomeType.HOME)
+        ));
+        boolean isUserExistsByAuthId = userRepository.existsByAuthId(anotherAuthId);
 
-        boolean isUserExistsByUsername = userRepository.existsByAuthId(anotherAuthId);
-
-        assertFalse(isUserExistsByUsername);
+        assertFalse(isUserExistsByAuthId);
     }
 
     @Test
     void testExistsUserByEmailShouldReturnTrueWhenEmailExists() {
         String authId = UUID.randomUUID().toString();
+        userRepository.save(new User(authId, "Noah", "Williams", "noah.williams@example.test",
+                DateUtil.asDate(LocalDate.of(1955, 1, 11)), "+17065550116",
+                UserStatus.ACTIVE,
+                new Address("1332 Maple St", "Athens", "Clarke County", "30601", StateCode.GA, CountryCode.US, HomeType.HOME)
+        ));
+        boolean isUserExistsByAuthId = userRepository.existsByEmail("noah.williams@example.test");
 
-        UserProfile userProfile = new UserProfile("Ryan", "O'Brien", DateUtil.asDate(LocalDate.of(1993, 5, 21)), "+12125550130");
-        userRepository.save(new User(authId, "ryan.obrien@example.com", userProfile));
-
-        boolean isUserExistsByEmail = userRepository.existsByIdentifier("ryan.obrien@example.com");
-
-        assertTrue(isUserExistsByEmail);
+        assertTrue(isUserExistsByAuthId);
     }
 
     @Test
     void testExistsUserByEmailShouldReturnFalseWhenEmailNotExists() {
         String authId = UUID.randomUUID().toString();
-        UserProfile userProfile = new UserProfile("Grace", "Nguyen", DateUtil.asDate(LocalDate.of(1996, 7, 9)), "+12125550125");
-        userRepository.save(new User(authId, "grace.nguyen@example.com", userProfile));
+        userRepository.save(new User(authId, "Lucia", "Cabello", "lucia.cabello@example.test",
+                DateUtil.asDate(LocalDate.of(1993, 2, 21)), "+19725550114",
+                UserStatus.ACTIVE,
+                new Address("5542 Cedar Ave", "Dallas", "Dallas County", "75201", StateCode.TX, CountryCode.US, HomeType.HOME)
+        ));
+        boolean isUserExistsByAuthId = userRepository.existsByEmail("brett.hunt@example.test");
 
-        boolean isUserExistsByEmail = userRepository.existsByIdentifier("ingrid.larsen@example.com");
-
-        assertFalse(isUserExistsByEmail);
+        assertFalse(isUserExistsByAuthId);
     }
 }

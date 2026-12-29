@@ -4,13 +4,16 @@ import com.arsen.userservice.exception.CreateUserException;
 import com.arsen.userservice.exception.UserNotFoundException;
 import com.arsen.userservice.model.dto.UserDto;
 import com.arsen.userservice.model.entity.User;
-import com.arsen.userservice.model.entity.UserProfile;
+import com.arsen.userservice.model.enums.UserStatus;
+import com.arsen.userservice.model.mapper.AddressMapper;
 import com.arsen.userservice.model.mapper.UserMapper;
+import com.arsen.userservice.model.request.ChangeUserStatusRequest;
 import com.arsen.userservice.model.request.CreateUserRequest;
 import com.arsen.userservice.model.request.UserUpdateRequest;
 import com.arsen.userservice.model.response.PageResponse;
 import com.arsen.userservice.repository.UserRepository;
 import jakarta.transaction.Transactional;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -20,14 +23,19 @@ import java.time.Instant;
 import java.util.Date;
 import java.util.List;
 
+@Slf4j
 @Service
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final AddressMapper addressMapper;
 
-    public UserServiceImpl(UserRepository userRepository, UserMapper userMapper) {
+    public UserServiceImpl(UserRepository userRepository,
+                           UserMapper userMapper,
+                           AddressMapper addressMapper) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
+        this.addressMapper = addressMapper;
     }
 
     @Override
@@ -50,8 +58,8 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserDto findUserByIdentifier(String identifier) {
-        return userRepository.findByIdentifier(identifier).map(userMapper::userToUserDto).orElseThrow(() ->
+    public UserDto findUserByEmail(String email) {
+        return userRepository.findByEmail(email).map(userMapper::userToUserDto).orElseThrow(() ->
                 new UserNotFoundException("User not found!"));
     }
 
@@ -59,17 +67,26 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public UserDto createUser(CreateUserRequest createUserRequest) {
         if (userRepository.existsByAuthId(createUserRequest.authId())) {
-            throw new CreateUserException("User already exists!");
+            throw new CreateUserException("AuthId already exists!");
         }
-        UserProfile userProfile = new UserProfile(
+
+        if (userRepository.existsByEmail(createUserRequest.email())) {
+            throw new CreateUserException("Email already exists!");
+        }
+
+        User newUser = new User(
+                createUserRequest.authId(),
                 createUserRequest.firstName(),
                 createUserRequest.middleName(),
                 createUserRequest.lastName(),
+                createUserRequest.email(),
                 createUserRequest.birthday(),
-                createUserRequest.cellPhoneNumber()
+                createUserRequest.cellPhoneNumber(),
+                UserStatus.ACTIVE,
+                addressMapper.addressRequestToAddress(createUserRequest.address())
         );
 
-        User savedUser = userRepository.saveAndFlush(new User(createUserRequest.authId(), createUserRequest.username(), userProfile));
+        User savedUser = userRepository.saveAndFlush(newUser);
         return userMapper.userToUserDto(savedUser);
     }
 
@@ -78,13 +95,13 @@ public class UserServiceImpl implements UserService {
     public UserDto updateUserById(String userId, UserUpdateRequest userUpdateRequest) {
         User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("User not found!"));
 
-        user.setIdentifier(userUpdateRequest.username());
-        user.getUserProfile().setFirstName(userUpdateRequest.firstName());
-        user.getUserProfile().setMiddleName(userUpdateRequest.middleName());
-        user.getUserProfile().setLastName(userUpdateRequest.lastName());
-        user.getUserProfile().setCellPhoneNumber(userUpdateRequest.cellPhoneNumber());
-        user.getUserProfile().setBirthday(userUpdateRequest.birthday());
+        user.setFirstName(userUpdateRequest.firstName());
+        user.setMiddleName(userUpdateRequest.middleName());
+        user.setLastName(userUpdateRequest.lastName());
+        user.setCellPhoneNumber(userUpdateRequest.cellPhoneNumber());
+        user.setBirthday(userUpdateRequest.birthday());
         user.setUpdatedAt(Date.from(Instant.now()));
+        addressMapper.updateAddress(userUpdateRequest.address(), user.getAddress());
 
         User savedUser = userRepository.saveAndFlush(user);
         return userMapper.userToUserDto(savedUser);
@@ -95,5 +112,14 @@ public class UserServiceImpl implements UserService {
     public void deleteUserById(String userId) {
         User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("User not found!"));
         userRepository.delete(user);
+    }
+
+    @Override
+    @Transactional
+    public UserDto changeUserStatus(String userId, ChangeUserStatusRequest changeUserStatusRequest) {
+        User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("User not found!"));
+        user.setUserStatus(changeUserStatusRequest.userStatus());
+        User savedUser = userRepository.saveAndFlush(user);
+        return userMapper.userToUserDto(savedUser);
     }
 }

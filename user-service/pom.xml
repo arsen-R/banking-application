@@ -126,7 +126,7 @@
         </dependency>
         <dependency>
             <groupId>com.arsen</groupId>
-            <artifactId>common</artifactId>
+            <artifactId>common-module</artifactId>
             <version>0.0.1-SNAPSHOT</version>
             <scope>compile</scope>
         </dependency>

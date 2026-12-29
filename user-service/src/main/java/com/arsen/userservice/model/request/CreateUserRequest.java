@@ -1,35 +1,39 @@
 package com.arsen.userservice.model.request;
 
-import com.arsen.common.model.component.annotation.CellPhoneNumber;
+import com.arsenr.component.annotation.CellPhoneNumber;
+import com.arsenr.model.request.AddressRequest;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 
 import java.util.Date;
 
 public record CreateUserRequest(
-        @NotBlank(message = "The username is required")
-        String username,
-        @NotBlank(message = "The email is required")
-        @Email(message = "Email address is not valid")
-        String email,
-        @NotBlank(message = "The password is required")
-        @Size(min = 8, message = "Must be at least 8 characters")
-        String password,
         String authId,
         @NotBlank(message = "The first name is required")
         String firstName,
         String middleName,
         @NotBlank(message = "The last name is required")
         String lastName,
+        @Email
+        @NotBlank(message = "Please enter email")
+        String email,
         @NotNull(message = "The birthday is required")
         @Past(message = "The birthday must be in the past")
         @JsonFormat(pattern = "dd/MM/yyyy")
         Date birthday,
         @NotBlank(message = "The cell phone number is required")
         @CellPhoneNumber
-        String cellPhoneNumber
+        String cellPhoneNumber,
+        @Valid
+        @NotNull(message = "The address is required")
+        AddressRequest address
 ) {
-    public CreateUserRequest(String username, String email, String password, String authId,String firstName, String lastName, Date birthday, String cellPhoneNumber) {
-        this(username, email, password, firstName, authId, "", lastName, birthday, cellPhoneNumber);
+    public CreateUserRequest(String firstName, String lastName, String email, Date birthday, String cellPhoneNumber, AddressRequest address) {
+        this("", firstName, "", lastName, email, birthday, cellPhoneNumber, address);
+    }
+
+    public CreateUserRequest(String firstName, String middleName, String lastName, String email, Date birthday, String cellPhoneNumber, AddressRequest address) {
+        this("", firstName, middleName, lastName, email, birthday, cellPhoneNumber, address);
     }
 }

@@ -2,16 +2,23 @@ package com.arsen.userservice.service;
 
 import com.arsen.userservice.exception.CreateUserException;
 import com.arsen.userservice.exception.UserNotFoundException;
+import com.arsen.userservice.model.dto.AddressDto;
 import com.arsen.userservice.model.dto.UserDto;
-import com.arsen.userservice.model.dto.UserProfileDto;
+import com.arsen.userservice.model.entity.Address;
 import com.arsen.userservice.model.entity.User;
-import com.arsen.userservice.model.entity.UserProfile;
+import com.arsen.userservice.model.enums.UserStatus;
+import com.arsen.userservice.model.mapper.AddressMapper;
 import com.arsen.userservice.model.mapper.UserMapper;
+import com.arsen.userservice.model.request.ChangeUserStatusRequest;
 import com.arsen.userservice.model.request.CreateUserRequest;
 import com.arsen.userservice.model.request.UserUpdateRequest;
 import com.arsen.userservice.model.response.PageResponse;
 import com.arsen.userservice.repository.UserRepository;
-import com.arsen.common.utils.DateUtil;
+import com.arsen.userservice.util.DateUtil;
+import com.arsenr.model.enums.CountryCode;
+import com.arsenr.model.enums.HomeType;
+import com.arsenr.model.enums.StateCode;
+import com.arsenr.model.request.AddressRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -40,15 +47,34 @@ class UserServiceImplTest {
     private UserRepository userRepository;
     @Mock
     private UserMapper userMapper;
+    @Mock
+    private AddressMapper addressMapper;
 
     @Test
     void testFindAllUsersShouldReturnAllUsersWhenUsersAreFound() {
         int page = 0;
-        int pageSize = 3;
+        int pageSize = 4;
         List<User> users = List.of(
-                new User(UUID.randomUUID().toString(), new UserProfile("Zara", "Brown", DateUtil.asDate(LocalDate.of(1991, 7, 12)), "+14847748731")),
-                new User(UUID.randomUUID().toString(), new UserProfile("Sean", "McDonald", DateUtil.asDate(LocalDate.of(1981, 12, 12)), "+17607749310")),
-                new User(UUID.randomUUID().toString(), new UserProfile("Katherina", "River", DateUtil.asDate(LocalDate.of(1999, 2, 2)), "+19932661279"))
+                new User(UUID.randomUUID().toString(), "Wei", "Chen", "weichen1989@example.test",
+                        DateUtil.asDate(LocalDate.of(1989, 1, 12)), "+17502277201",
+                        UserStatus.ACTIVE,
+                        new Address("5828 Park Blvd", "Colorado Springs", "El Paso County", "80903", StateCode.CO, CountryCode.US, HomeType.HOME)
+                ),
+                new User(UUID.randomUUID().toString(), "Maria", "Rodriguez", "maria.rodriguez@example.test",
+                        DateUtil.asDate(LocalDate.of(1987, 8, 12)), "+12149872654",
+                        UserStatus.ACTIVE,
+                        new Address("4630 Madison Ave", "Dallas", "Dallas County", "75201", StateCode.TX, CountryCode.US, HomeType.HOME)
+                ),
+                new User(UUID.randomUUID().toString(), "Sofia", "Rossi", "sofia.rossi@example.test",
+                        DateUtil.asDate(LocalDate.of(1996, 10, 26)), "+17922962139",
+                        UserStatus.ACTIVE,
+                        new Address("6648 Lincoln St", "Apt 9090", "Chicago", "Cook County", "60601", StateCode.IL, CountryCode.US, HomeType.MAILING)
+                ),
+                new User(UUID.randomUUID().toString(), "Jack", "Jordan", "Griffin",
+                        "jack.jordan.griffin@example.test", DateUtil.asDate(LocalDate.of(1967, 7, 30)),
+                        "+13674796820", UserStatus.ACTIVE,
+                        new Address("4273 Main St", "Seattle", "Dallas County", "98101", StateCode.WA, CountryCode.US, HomeType.PRINCIPAL_OFFICE)
+                )
         );
         Page<User> userPage = new PageImpl<>(users, PageRequest.of(page, pageSize), users.size());
 
@@ -59,7 +85,7 @@ class UserServiceImplTest {
             when(userMapper.userToUserDto(users.get(i))).thenReturn(userDtos.get(i));
         }
 
-        PageResponse<UserDto> foundAllUsers = userService.findAllUsers(0, 3);
+        PageResponse<UserDto> foundAllUsers = userService.findAllUsers(page, pageSize);
 
         assertThat(foundAllUsers.getContent()).isEqualTo(userDtos);
         assertThat(foundAllUsers.getPage()).isEqualTo(page);
@@ -89,18 +115,34 @@ class UserServiceImplTest {
     @Test
     void testFindUserByIdShouldReturnUserWhenUserFound() {
         String authId = UUID.randomUUID().toString();
-        User user = new User(authId, new UserProfile("Morgan", "Vera", DateUtil.asDate(LocalDate.of(2002, 1, 12)), "+12125550124"));
+        User user = new User(authId, "Morgan", "Vera", "morgan.vera1993@example.com",
+                DateUtil.asDate(LocalDate.of(2002, 1, 12)),
+                "+12125550124",
+                UserStatus.ACTIVE,
+                new Address("6327 Park Blvd", "Chicago", "Cook County", "60601", StateCode.IL, CountryCode.US, HomeType.MAILING)
+        );
 
-        UserDto userDto = new UserDto(authId, "morgan.vera@example.com", new UserProfileDto("Morgan", "Vera", DateUtil.asDate(LocalDate.of(2002, 1, 12)), "+12125550124"));
+        UserDto userDto = new UserDto(authId, "Morgan", "Vera", "morgan.vera1993@example.com",
+                DateUtil.asDate(LocalDate.of(2002, 1, 12)), "+12125550124",
+                UserStatus.ACTIVE,
+                new AddressDto("6327 Park Blvd", "Chicago", "Cook County", "60601", StateCode.IL, CountryCode.US, HomeType.MAILING)
+        );
 
         when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
         when(userMapper.userToUserDto(user)).thenReturn(userDto);
 
         UserDto foundUser = userService.findUserById(user.getId());
 
-        assertEquals(userDto.id(), foundUser.id());
-        assertEquals(userDto.authId(), foundUser.authId());
-        assertEquals(userDto.userProfile(), foundUser.userProfile());
+        assertEquals(user.getEmail(), foundUser.email());
+        assertEquals(user.getFirstName(), foundUser.firstName());
+        assertEquals(user.getLastName(), foundUser.lastName());
+        assertEquals(user.getBirthday(), foundUser.birthday());
+        assertEquals(user.getCellPhoneNumber(), foundUser.cellPhoneNumber());
+        assertEquals(user.getAddress().getStreetName(), foundUser.address().streetName());
+        assertEquals(user.getAddress().getCity(), foundUser.address().city());
+        assertEquals(user.getAddress().getCounty(), foundUser.address().county());
+        assertEquals(user.getAddress().getZipcode(), foundUser.address().zipcode());
+        assertEquals(user.getAddress().getStateCode(), foundUser.address().stateCode());
 
         verify(userRepository).findById(user.getId());
         verify(userMapper).userToUserDto(user);
@@ -130,126 +172,170 @@ class UserServiceImplTest {
     @Test
     void testFindUserByEmailShouldReturnUserWhenUserFoundAndEmailIsValid() {
         String authId = UUID.randomUUID().toString();
-
-        User user = new User(authId,
-                new UserProfile("Liam", "James", "Carter", DateUtil.asDate(LocalDate.of(1994, 9, 25)), "+12025550101")
+        User user = new User(authId, "Liam", "James", "Carter", "liam.carter01@example.com", DateUtil.asDate(LocalDate.of(1994, 9, 25)), "+12025550101",
+                UserStatus.ACTIVE,
+                new Address("1184 Washington Ave", "Miami", "Miami-Dade County", "33101", StateCode.FL, CountryCode.US, HomeType.PRINCIPAL_OFFICE)
+        );
+        UserDto userDto = new UserDto(authId, "Liam", "James", "Carter", "liam.carter01@example.com",
+                DateUtil.asDate(LocalDate.of(1994, 9, 25)),
+                "+12025550101",
+                UserStatus.ACTIVE,
+                new AddressDto("1184 Washington Ave", "Miami", "Miami-Dade County", "33101", StateCode.FL, CountryCode.US, HomeType.PRINCIPAL_OFFICE)
         );
 
-        UserDto userDto = new UserDto(authId, "",
-                new UserProfileDto("Liam", "James", "Carter", DateUtil.asDate(LocalDate.of(1994, 9, 25)), "+12025550101")
-        );
-
-        when(userRepository.findByIdentifier(user.getIdentifier())).thenReturn(Optional.of(user));
+        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
         when(userMapper.userToUserDto(user)).thenReturn(userDto);
 
-        UserDto foundUser = userService.findUserByIdentifier(user.getIdentifier());
+        UserDto foundUser = userService.findUserByEmail(user.getEmail());
 
         assertThat(foundUser).isEqualTo(userDto);
-        assertEquals(userDto.authId(), foundUser.authId());
-        assertEquals(userDto.identifier(), foundUser.identifier());
-        assertEquals(userDto.userProfile(), foundUser.userProfile());
+        assertEquals(user.getEmail(), foundUser.email());
 
-        verify(userRepository).findByIdentifier(user.getIdentifier());
+        verify(userRepository).findByEmail(user.getEmail());
         verify(userMapper).userToUserDto(user);
     }
 
     @Test
     void testFindUserByEmailShouldThrowExceptionWhenUserIsNotFound() {
         String email = "sophie.grant84@example.com";
-        when(userRepository.findByIdentifier(email)).thenReturn(Optional.empty());
-        assertThrows(UserNotFoundException.class, () -> userService.findUserByIdentifier(email));
+        when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
+        assertThrows(UserNotFoundException.class, () -> userService.findUserByEmail(email));
 
-        verify(userRepository).findByIdentifier(email);
+        verify(userRepository).findByEmail(email);
     }
 
     @Test
     void testFindUserByEmailShouldThrowExceptionWhenEmailIsBlank() {
-        when(userRepository.findByIdentifier("")).thenReturn(Optional.empty());
-        assertThrows(UserNotFoundException.class, () -> userService.findUserByIdentifier(""));
+        when(userRepository.findByEmail("")).thenReturn(Optional.empty());
+        assertThrows(UserNotFoundException.class, () -> userService.findUserByEmail(""));
 
-        verify(userRepository).findByIdentifier("");
+        verify(userRepository).findByEmail("");
     }
 
     @Test
     void testFindUserByEmailShouldThrowExceptionWhenEmailIsNull() {
-        when(userRepository.findByIdentifier(null)).thenReturn(Optional.empty());
-        assertThrows(UserNotFoundException.class, () -> userService.findUserByIdentifier(null));
+        when(userRepository.findByEmail(null)).thenReturn(Optional.empty());
+        assertThrows(UserNotFoundException.class, () -> userService.findUserByEmail(null));
 
-        verify(userRepository).findByIdentifier(null);
+        verify(userRepository).findByEmail(null);
     }
 
     @Test
     void testFindUserByEmailShouldThrowExceptionWhenEmailIsNotValid() {
         String email = "emma.mitchell02example";
-        when(userRepository.findByIdentifier(email)).thenReturn(Optional.empty());
+        when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> userService.findUserByIdentifier(email)).isInstanceOf(UserNotFoundException.class);
+        assertThatThrownBy(() -> userService.findUserByEmail(email)).isInstanceOf(UserNotFoundException.class);
 
-        verify(userRepository).findByIdentifier(email);
+        verify(userRepository).findByEmail(email);
     }
 
     @Test
     void testCreateUserShouldReturnUserWhenUserIsNotExist() {
         String authId = UUID.randomUUID().toString();
 
-        CreateUserRequest createUserRequest = new CreateUserRequest("emilyramirez24", "emily.ramirez24@example.com", "Test@Emily24!", authId,"Emily", "Sophia", "Ramirez", DateUtil.asDate(LocalDate.of(1994, 12, 2)), "+12025550124");
+        CreateUserRequest createUserRequest = new CreateUserRequest(authId, "Emily", "Sophia", "Ramirez", "emily.ramirez24@example.com",
+                DateUtil.asDate(LocalDate.of(1994, 12, 2)), "+12025550124",
+                new AddressRequest("5207 Cedar Ave", "Rockford", "Winnebago County", "61101", StateCode.IL, CountryCode.US, HomeType.HOME));
 
-        UserProfile userProfile = new UserProfile("Emily", "Sophia", "Ramirez", DateUtil.asDate(LocalDate.of(1994, 12, 2)), "+12025550124");
-        User user = new User(authId, "emilyramirez24", userProfile);
+        Address address = new Address("5207 Cedar Ave", "Rockford", "Winnebago County", "61101", StateCode.IL, CountryCode.US, HomeType.HOME);
 
-        UserProfileDto userProfileDto = new UserProfileDto("Emily", "Sophia", "Ramirez", DateUtil.asDate(LocalDate.of(1994, 12, 2)), "+12025550124");
-        UserDto userDto = new UserDto(authId, "emily.ramirez24@example.com", userProfileDto);
+        User user = new User(authId, "Emily", "Sophia", "Ramirez", "emily.ramirez24@example.com",
+                DateUtil.asDate(LocalDate.of(1994, 12, 2)), "+12025550124",
+                UserStatus.ACTIVE,
+                address
+        );
 
-        when(userRepository.existsByAuthId(createUserRequest.authId())).thenReturn(false);
+        UserDto userDto = new UserDto(authId, "Emily", "Sophia", "Ramirez",
+                "emily.ramirez24@example.com", DateUtil.asDate(LocalDate.of(1994, 12, 2)),
+                "+12025550124", UserStatus.ACTIVE,
+                new AddressDto("5207 Cedar Ave", "Rockford", "Winnebago County", "61101", StateCode.IL, CountryCode.US, HomeType.HOME));
+
+        when(userRepository.existsByAuthId(authId)).thenReturn(false);
+        when(userRepository.existsByEmail(createUserRequest.email())).thenReturn(false);
+        when(addressMapper.addressRequestToAddress(createUserRequest.address())).thenReturn(address);
         when(userRepository.saveAndFlush(user)).thenReturn(user);
         when(userMapper.userToUserDto(user)).thenReturn(userDto);
 
         UserDto createdUserDto = userService.createUser(createUserRequest);
 
-        assertEquals(userDto.authId(), createdUserDto.authId());
-        assertEquals(userDto.identifier(), createdUserDto.identifier());
-        assertEquals(userDto.userProfile().firstName(), createdUserDto.userProfile().firstName());
-        assertEquals(userDto.userProfile().middleName(), createdUserDto.userProfile().middleName());
-        assertEquals(userDto.userProfile().lastName(), createdUserDto.userProfile().lastName());
-        assertEquals(userDto.userProfile().birthday(), createdUserDto.userProfile().birthday());
-        assertEquals(userDto.userProfile().cellPhoneNumber(), createdUserDto.userProfile().cellPhoneNumber());
+        assertEquals(user.getEmail(), createdUserDto.email());
+        assertEquals(user.getFirstName(), createdUserDto.firstName());
+        assertEquals(user.getMiddleName(), createdUserDto.middleName());
+        assertEquals(user.getLastName(), createdUserDto.lastName());
+        assertEquals(user.getBirthday(), createdUserDto.birthday());
+        assertEquals(user.getCellPhoneNumber(), createdUserDto.cellPhoneNumber());
+        assertEquals(user.getAddress().getStreetName(), createdUserDto.address().streetName());
+        assertEquals(user.getAddress().getCity(), createdUserDto.address().city());
+        assertEquals(user.getAddress().getCounty(), createdUserDto.address().county());
+        assertEquals(user.getAddress().getZipcode(), createdUserDto.address().zipcode());
+        assertEquals(user.getAddress().getStateCode(), createdUserDto.address().stateCode());
 
-        verify(userRepository).existsByAuthId(createUserRequest.authId());
+        verify(userRepository).existsByAuthId(authId);
+        verify(userRepository).existsByEmail(createUserRequest.email());
+        verify(addressMapper).addressRequestToAddress(createUserRequest.address());
         verify(userRepository).saveAndFlush(user);
         verify(userMapper).userToUserDto(user);
     }
 
     @Test
-    void testCreateUserShouldThrowExceptionWhenUserIsExist() {
+    void testCreateUserShouldThrowExceptionWhenUserEmailIsExist() {
         String authId = UUID.randomUUID().toString();
-        CreateUserRequest createUserRequest = new CreateUserRequest("lucasturner09", "lucas.turner09@example.com", "Test@Lucas09!", authId, "Lucas", "William", DateUtil.asDate(LocalDate.of(1984, 2, 25)), "+12025550109");
 
-        when(userRepository.existsByAuthId(createUserRequest.authId())).thenReturn(true);
+        CreateUserRequest createUserRequest = new CreateUserRequest(authId, "Lucas", "", "William",
+                "lucas.turner09@example.com", DateUtil.asDate(LocalDate.of(1984, 2, 25)),
+                "+12025550109",
+                new AddressRequest("5828 Park Blvd", "Colorado Springs", "El Paso County", "80903", StateCode.CO, CountryCode.US, HomeType.HOME)
+        );
 
-        assertThrows(CreateUserException.class, () -> userService.createUser(createUserRequest));
+        when(userRepository.existsByEmail(createUserRequest.email())).thenReturn(true);
+        assertThatThrownBy(() -> userService.createUser(createUserRequest))
+                .isInstanceOf(CreateUserException.class)
+                .hasMessage("Email already exists!");
 
-        verify(userRepository).existsByAuthId(createUserRequest.authId());
+        verify(userRepository, never()).saveAndFlush(any());
     }
 
+
     @Test
-    void testCreateUserShouldThrowExceptionWhenUserIsNull() {
-        assertThrows(NullPointerException.class, () -> userService.createUser(null));
+    void testCreateUserShouldThrowExceptionWhenUserAuthIdIsExist() {
+        String authId = UUID.randomUUID().toString();
+        CreateUserRequest createUserRequest = new CreateUserRequest(authId, "Amelia", "", "Hayes",
+                "amelia.hayes@example.com", DateUtil.asDate(LocalDate.of(2003, 1, 27)),
+                "+16029985279",
+                new AddressRequest("3025 Madison Ave", "Phoenix", "Maricopa County", "85001", StateCode.AZ, CountryCode.US, HomeType.HOME)
+        );
+        when(userRepository.existsByAuthId(authId)).thenReturn(true);
+
+        assertThatThrownBy(() -> userService.createUser(createUserRequest))
+                .isInstanceOf(CreateUserException.class)
+                .hasMessage("AuthId already exists!");
+        verify(userRepository, never()).saveAndFlush(any());
     }
 
     @Test
     void testUpdateUserByIdShouldReturnUserWhenUserIsUpdated() {
-        UserUpdateRequest userUpdateRequest = new UserUpdateRequest(
-                "benjamincooper13", "Benjamin", "Thomas", "Cooper", DateUtil.asDate(LocalDate.of(1998, 12, 12)), "+12025550113"
-        );
         String userId = UUID.randomUUID().toString();
         String authId = UUID.randomUUID().toString();
 
-        User user = new User(userId, authId, "benjamincooper13",
-                new UserProfile("Benjamin", "Cooper", "Thomas", DateUtil.asDate(LocalDate.of(1997, 9, 12)), "+12025550113")
+        UserUpdateRequest userUpdateRequest = new UserUpdateRequest(
+                "Ava", "", "Gray", "avagray1971@example.com",
+                DateUtil.asDate(LocalDate.of(1971, 1, 23)), "+1 (626) 256-3621",
+                new AddressRequest("7016 Madison Ave", "Los Angeles", "Los Angeles County", "90001", StateCode.CA, CountryCode.US, HomeType.HOME)
+
         );
 
-        UserDto userDto = new UserDto(authId,"benjamincooper13",
-                new UserProfileDto("Benjamin", "Thomas", "Cooper", DateUtil.asDate(LocalDate.of(1998, 12, 12)), "+12025550113"));
+        User user = new User(userId, authId, "Ava", "", "Gray", "avagray1971@example.com",
+                DateUtil.asDate(LocalDate.of(1971, 1, 23)), "+1 (626) 256-3621",
+                UserStatus.ACTIVE,
+                new Address("7016 Madison Ave", "Los Angeles", "Los Angeles County", "90001", StateCode.CA, CountryCode.US, HomeType.HOME)
+        );
+
+        UserDto userDto = new UserDto(userId, authId, "Ava", "", "Gray", "avagray1971@example.com",
+                DateUtil.asDate(LocalDate.of(1971, 1, 23)), "+1 (626) 256-3621",
+                UserStatus.ACTIVE,
+                new AddressDto("7016 Madison Ave", "Los Angeles", "Los Angeles County", "90001", StateCode.CA, CountryCode.US, HomeType.HOME));
+
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
         when(userRepository.saveAndFlush(user)).thenReturn(user);
@@ -257,13 +343,17 @@ class UserServiceImplTest {
 
         UserDto updatedUser = userService.updateUserById(userId, userUpdateRequest);
 
-        assertEquals(userDto.authId(), updatedUser.authId());
-        assertEquals(userDto.identifier(), updatedUser.identifier());
-        assertEquals(userDto.userProfile().firstName(), updatedUser.userProfile().firstName());
-        assertEquals(userDto.userProfile().middleName(), updatedUser.userProfile().middleName());
-        assertEquals(userDto.userProfile().lastName(), updatedUser.userProfile().lastName());
-        assertEquals(userDto.userProfile().birthday(), updatedUser.userProfile().birthday());
-        assertEquals(user.getUserProfile().getCellPhoneNumber(), updatedUser.userProfile().cellPhoneNumber());
+        assertEquals(user.getEmail(), updatedUser.email());
+        assertEquals(user.getFirstName(), updatedUser.firstName());
+        assertEquals(user.getMiddleName(), updatedUser.middleName());
+        assertEquals(user.getLastName(), updatedUser.lastName());
+        assertEquals(user.getBirthday(), updatedUser.birthday());
+        assertEquals(user.getCellPhoneNumber(), updatedUser.cellPhoneNumber());
+        assertEquals(user.getAddress().getStreetName(), updatedUser.address().streetName());
+        assertEquals(user.getAddress().getCity(), updatedUser.address().city());
+        assertEquals(user.getAddress().getCounty(), updatedUser.address().county());
+        assertEquals(user.getAddress().getZipcode(), updatedUser.address().zipcode());
+        assertEquals(user.getAddress().getStateCode(), updatedUser.address().stateCode());
 
         verify(userRepository).findById(userId);
         verify(userRepository).saveAndFlush(user);
@@ -273,8 +363,11 @@ class UserServiceImplTest {
     @Test
     void testUpdateUserByIdShouldThrowExceptionWhenUserIsNotExist() {
         String userId = UUID.randomUUID().toString();
+
         UserUpdateRequest userUpdateRequest = new UserUpdateRequest(
-                "charlotteward14", "Charlotte", "", "Ward", DateUtil.asDate(LocalDate.of(1988, 1, 28)), "+12025550114"
+                "Liam", "Reese", "Howard", "liamhoward1980@example.com",
+                DateUtil.asDate(LocalDate.of(1980, 7, 13)), "+1 (626) 710-8686",
+                new AddressRequest("8769 Park Blvd", "Sacramento", "Sacramento County", "95814", StateCode.CA, CountryCode.US, HomeType.HOME)
         );
 
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
@@ -289,8 +382,10 @@ class UserServiceImplTest {
         String userId = UUID.randomUUID().toString();
         String authId = UUID.randomUUID().toString();
 
-        User user = new User(userId, authId, "benjamincooper13",
-                new UserProfile("Mia", "Claire", "Richardson", DateUtil.asDate(LocalDate.of(2001, 4, 12)), "+12025550112")
+        User user = new User(userId, authId, "Zoe", "", "Phillips", "zoephillips1978@example.com",
+                DateUtil.asDate(LocalDate.of(1978, 3, 6)), "+1 (624) 256-3621",
+                UserStatus.ACTIVE,
+                new Address("4445 Lakeview Dr", "Buffalo", "Erie County", "11201", StateCode.NY, CountryCode.US, HomeType.HOME)
         );
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
@@ -299,12 +394,17 @@ class UserServiceImplTest {
         verify(userRepository).findById(userId);
     }
 
+
     @Test
     void testDeleteUserByIdShouldRemoveUserWhenUserExists() {
         String userId = UUID.randomUUID().toString();
         String authId = UUID.randomUUID().toString();
 
-        User user = new User(userId, authId, "clairedonovan96", new UserProfile("Claire", "Elise", "Donovan", DateUtil.asDate(LocalDate.of(1998,9,9)), "+12025550196"));
+        User user = new User(userId, authId, "Jacob", "", "Ward", "jacobward1964@example.com",
+                DateUtil.asDate(LocalDate.of(1964, 7, 18)), "+1 (813) 848-8973",
+                UserStatus.ACTIVE,
+                new Address("4102 Pine St", "Tampa", "Hillsborough County", "33602", StateCode.FL, CountryCode.US, HomeType.HOME)
+        );
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
         doNothing().when(userRepository).delete(user);
@@ -343,6 +443,74 @@ class UserServiceImplTest {
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
         assertThrows(UserNotFoundException.class, () -> userService.deleteUserById(userId));
+
+        verify(userRepository).findById(userId);
+    }
+
+    @Test
+    void testChangeUserStatusByIdShouldReturnUserWhenUserExists() {
+
+        String userId = UUID.randomUUID().toString();
+        String authId = UUID.randomUUID().toString();
+
+        ChangeUserStatusRequest changeUserStatusRequest = new ChangeUserStatusRequest(UserStatus.SUSPENDED);
+        User user = new User(userId, authId, "Ava", "", "Gray", "avagray1971@example.com",
+                DateUtil.asDate(LocalDate.of(1971, 1, 23)), "+1 (626) 256-3621",
+                UserStatus.SUSPENDED,
+                new Address("7016 Madison Ave", "Los Angeles", "Los Angeles County", "90001", StateCode.CA, CountryCode.US, HomeType.HOME)
+        );
+
+        UserDto userDto = new UserDto(userId, authId, "Ava", "", "Gray", "avagray1971@example.com",
+                DateUtil.asDate(LocalDate.of(1971, 1, 23)), "+1 (626) 256-3621",
+                UserStatus.SUSPENDED,
+                new AddressDto("7016 Madison Ave", "Los Angeles", "Los Angeles County", "90001", StateCode.CA, CountryCode.US, HomeType.HOME));
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(userRepository.saveAndFlush(user)).thenReturn(user);
+        when(userMapper.userToUserDto(user)).thenReturn(userDto);
+
+        UserDto savedUser = userService.changeUserStatus(userId, changeUserStatusRequest);
+
+        assertEquals(userDto.userStatus(), savedUser.userStatus());
+        assertEquals(user.getUserStatus(), savedUser.userStatus());
+
+        verify(userRepository).findById(userId);
+        verify(userRepository).saveAndFlush(user);
+        verify(userMapper).userToUserDto(user);
+    }
+
+    @Test
+    void testChangeUserStatusByIdShouldThrowExceptionWhenUserNotExist() {
+        String userId = UUID.randomUUID().toString();
+        ChangeUserStatusRequest changeUserStatusRequest = new ChangeUserStatusRequest(UserStatus.INACTIVE);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+
+        assertThrows(UserNotFoundException.class, () -> userService.changeUserStatus(userId, changeUserStatusRequest));
+
+        verify(userRepository).findById(userId);
+    }
+
+    @Test
+    void testChangeUserStatusByIdShouldThrowExceptionWhenIdIsBlank() {
+        String userId = "";
+        ChangeUserStatusRequest changeUserStatusRequest = new ChangeUserStatusRequest(UserStatus.DELETED);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+
+        assertThrows(UserNotFoundException.class, () -> userService.changeUserStatus(userId, changeUserStatusRequest));
+
+        verify(userRepository).findById(userId);
+    }
+
+    @Test
+    void testChangeUserStatusByIdShouldThrowExceptionWhenIdIsNull() {
+        String userId = null;
+        ChangeUserStatusRequest changeUserStatusRequest = new ChangeUserStatusRequest(UserStatus.DELETED);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+
+        assertThrows(UserNotFoundException.class, () -> userService.changeUserStatus(userId, changeUserStatusRequest));
 
         verify(userRepository).findById(userId);
     }

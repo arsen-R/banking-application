@@ -17,6 +17,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.Collections;
+import java.util.List;
 
 @Component
 @RequiredArgsConstructor
@@ -31,9 +32,18 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             if (StringUtils.hasText(token) && token.startsWith("Bearer ")) {
                 Claims claims = jwtService.getClaims(token.substring(7));
 
-                SimpleGrantedAuthority authority = new SimpleGrantedAuthority(claims.getIssuer());
+                List<?> rawRoles = claims.get("roles", List.class);
+                List<SimpleGrantedAuthority> authorities = rawRoles == null
+                        ? List.of()
+                        : rawRoles.stream()
+                        .map(String::valueOf)
+                        .filter(StringUtils::hasText)
+                        .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
+                        .toList();
+
+
                 UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                        claims.getSubject(), null, Collections.singleton(authority));
+                        claims.getSubject(), null, authorities);
 
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
