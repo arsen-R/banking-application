@@ -31,20 +31,17 @@ public class AuthServiceImpl implements AuthService {
     private final UserServiceClient userServiceClient;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
-    private final RoleMapper roleMapper;
 
     public AuthServiceImpl(UserRepository userRepository,
                            RoleRepository roleRepository,
                            UserServiceClient userServiceClient,
                            PasswordEncoder passwordEncoder,
-                           JwtService jwtService,
-                           RoleMapper roleMapper) {
+                           JwtService jwtService) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.userServiceClient = userServiceClient;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
-        this.roleMapper = roleMapper;
     }
 
     @Override
@@ -75,7 +72,8 @@ public class AuthServiceImpl implements AuthService {
                 registerUserRequest.lastName(),
                 user.getEmail(),
                 registerUserRequest.birthday(),
-                registerUserRequest.cellPhoneNumber()
+                registerUserRequest.cellPhoneNumber(),
+                registerUserRequest.address()
         ));
 
         String accessToken = jwtService.generateToken(new CustomUserDetail(savedUser));

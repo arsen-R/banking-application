@@ -7,6 +7,7 @@ import com.arsen.userservice.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -25,7 +26,8 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<PageResponse<UserDto>> getAllUsers(@RequestParam(required = true, name = "page") Integer page, @RequestParam(required = true, name = "pageSize") Integer pageSize) {
+    public ResponseEntity<PageResponse<UserDto>> getAllUsers(@RequestParam(required = true, name = "page") Integer page,
+                                                             @RequestParam(required = true, name = "pageSize") Integer pageSize) {
         var result = userService.findAllUsers(page, pageSize);
         return ResponseEntity.status(HttpStatus.OK).body(result);
     }

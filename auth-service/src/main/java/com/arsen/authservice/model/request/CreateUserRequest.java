@@ -1,7 +1,9 @@
 package com.arsen.authservice.model.request;
 
 import com.arsenr.component.annotation.CellPhoneNumber;
+import com.arsenr.model.request.AddressRequest;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -25,9 +27,12 @@ public record CreateUserRequest(
         Date birthday,
         @NotBlank(message = "The cell phone number is required")
         @CellPhoneNumber
-        String cellPhoneNumber
+        String cellPhoneNumber,
+        @Valid
+        @NotNull(message = "The address is required")
+        AddressRequest address
 ) {
-    public CreateUserRequest(String firstName, String lastName, String email, Date birthday, String cellPhoneNumber) {
-        this("", firstName, "", lastName, email, birthday, cellPhoneNumber);
+    public CreateUserRequest(String firstName, String lastName, String email, Date birthday, String cellPhoneNumber, AddressRequest address) {
+        this("", firstName, "", lastName, email, birthday, cellPhoneNumber, address);
     }
 }

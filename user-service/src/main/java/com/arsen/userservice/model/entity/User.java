@@ -1,6 +1,7 @@
 package com.arsen.userservice.model.entity;
 
-import com.arsenr.entity.BaseEntity;
+import com.arsen.userservice.model.enums.UserStatus;
+import com.arsenr.model.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -33,20 +34,24 @@ public class User extends BaseEntity {
     private Date birthday;
     @Column(nullable = false, name = "cell_phone_number")
     private String cellPhoneNumber;
-    @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
-    @JoinTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "role_id"))
-    private Set<Role> roles = new HashSet<>();
+    @Enumerated(EnumType.STRING)
+    private UserStatus userStatus;
+    @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JoinColumn(name = "address_id", unique = false)
+    private Address address;
 
-    public User(String authId, String firstName, String lastName, String email, Date birthday, String cellPhoneNumber, Set<Role> roles) {
+    public User(String authId, String firstName, String lastName, String email, Date birthday, String cellPhoneNumber, UserStatus userStatus, Address address) {
         this.authId = authId;
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.birthday = birthday;
         this.cellPhoneNumber = cellPhoneNumber;
+        this.userStatus = userStatus;
+        this.address = address;
     }
 
-    public User(String id, String authId, String firstName, String middleName, String lastName, String email, Date birthday, String cellPhoneNumber, Set<Role> roles) {
+    public User(String id, String authId, String firstName, String middleName, String lastName, String email, Date birthday, String cellPhoneNumber, UserStatus userStatus, Address address) {
         this.setId(id);
         this.authId = authId;
         this.firstName = firstName;
@@ -55,6 +60,7 @@ public class User extends BaseEntity {
         this.email = email;
         this.birthday = birthday;
         this.cellPhoneNumber = cellPhoneNumber;
-        this.roles = roles;
+        this.userStatus = userStatus;
+        this.address = address;
     }
 }

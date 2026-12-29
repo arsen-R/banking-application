@@ -9,7 +9,7 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.arsen</groupId>
-    <artifactId>common</artifactId>
+    <artifactId>common-module</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>common-module</name>
     <description>common-module</description>

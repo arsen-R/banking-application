@@ -1,5 +1,6 @@
 package com.arsen.userservice.service;
 
+import com.arsen.userservice.model.dto.AddressDto;
 import com.arsen.userservice.model.dto.UserDto;
 import com.arsen.userservice.model.request.ChangeUserStatusRequest;
 import com.arsen.userservice.model.request.CreateUserRequest;

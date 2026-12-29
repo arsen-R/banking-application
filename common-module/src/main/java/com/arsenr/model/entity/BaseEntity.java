@@ -1,4 +1,4 @@
-package com.arsenr.entity;
+package com.arsenr.model.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;

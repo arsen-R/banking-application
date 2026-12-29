@@ -1,6 +1,8 @@
 server:
   port: 8761
 eureka:
+  server:
+    response-cache-update-interval-ms: 3000
   instance:
     hostname: localhost
   client:

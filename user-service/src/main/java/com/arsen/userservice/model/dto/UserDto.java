@@ -17,7 +17,8 @@ public record UserDto(
         String email,
         Date birthday,
         String cellPhoneNumber,
-        Set<RoleDto> roles
+        UserStatus userStatus,
+        AddressDto address
 ) {
     public UserDto(String authId,
                    String firstName,
@@ -25,28 +26,10 @@ public record UserDto(
                    String lastName,
                    String email,
                    Date birthday,
-                   String cellPhoneNumber) {
-        this(null, authId, firstName, middleName, lastName, email, birthday, cellPhoneNumber, Set.of());
-    }
-
-    public UserDto(String authId,
-                   String firstName,
-                   String lastName,
-                   String email,
-                   Date birthday,
-                   String cellPhoneNumber) {
-        this(null, authId, firstName, "", lastName, email, birthday, cellPhoneNumber, Set.of());
-    }
-
-    public UserDto(String authId,
-                   String firstName,
-                   String middleName,
-                   String lastName,
-                   String email,
-                   Date birthday,
                    String cellPhoneNumber,
-                   Set<RoleDto> roles) {
-        this(null, authId, firstName, middleName, lastName, email, birthday, cellPhoneNumber, roles);
+                   UserStatus userStatus,
+                   AddressDto address) {
+        this(null, authId, firstName, middleName, lastName, email, birthday, cellPhoneNumber, userStatus, address);
     }
 
     public UserDto(String authId,
@@ -55,7 +38,8 @@ public record UserDto(
                    String email,
                    Date birthday,
                    String cellPhoneNumber,
-                   Set<RoleDto> roles) {
-        this(null, authId, firstName, "", lastName, email, birthday, cellPhoneNumber, roles);
+                   UserStatus userStatus,
+                   AddressDto address) {
+        this(null, authId, firstName, "", lastName, email, birthday, cellPhoneNumber, userStatus, address);
     }
 }
