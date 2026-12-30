@@ -73,7 +73,9 @@ public class AuthServiceImpl implements AuthService {
                 user.getEmail(),
                 registerUserRequest.birthday(),
                 registerUserRequest.cellPhoneNumber(),
-                registerUserRequest.address()
+                registerUserRequest.address(),
+                registerUserRequest.citizenship(),
+                registerUserRequest.residencyStatus()
         ));
 
         String accessToken = jwtService.generateToken(new CustomUserDetail(savedUser));

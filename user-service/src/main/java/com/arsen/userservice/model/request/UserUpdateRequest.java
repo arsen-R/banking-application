@@ -1,6 +1,8 @@
 package com.arsen.userservice.model.request;
 
 import com.arsenr.component.annotation.CellPhoneNumber;
+import com.arsenr.model.enums.CountryCode;
+import com.arsenr.model.enums.ResidencyStatus;
 import com.arsenr.model.request.AddressRequest;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.Valid;
@@ -29,6 +31,10 @@ public record UserUpdateRequest(
         String cellPhoneNumber,
         @Valid
         @NotNull(message = "The address is required")
-        AddressRequest address
+        AddressRequest address,
+        @NotNull(message = "The citizenship is required")
+        CountryCode citizenship,
+        @NotNull(message = "The residency status is required")
+        ResidencyStatus residencyStatus
 ) {
 }

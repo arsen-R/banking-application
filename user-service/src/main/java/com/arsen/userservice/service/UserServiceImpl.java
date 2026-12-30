@@ -83,7 +83,9 @@ public class UserServiceImpl implements UserService {
                 createUserRequest.birthday(),
                 createUserRequest.cellPhoneNumber(),
                 UserStatus.ACTIVE,
-                addressMapper.addressRequestToAddress(createUserRequest.address())
+                addressMapper.addressRequestToAddress(createUserRequest.address()),
+                createUserRequest.citizenship(),
+                createUserRequest.residencyStatus()
         );
 
         User savedUser = userRepository.saveAndFlush(newUser);
@@ -101,6 +103,8 @@ public class UserServiceImpl implements UserService {
         user.setCellPhoneNumber(userUpdateRequest.cellPhoneNumber());
         user.setBirthday(userUpdateRequest.birthday());
         user.setUpdatedAt(Date.from(Instant.now()));
+        user.setCitizenship(userUpdateRequest.citizenship());
+        user.setResidencyStatus(userUpdateRequest.residencyStatus());
         addressMapper.updateAddress(userUpdateRequest.address(), user.getAddress());
 
         User savedUser = userRepository.saveAndFlush(user);

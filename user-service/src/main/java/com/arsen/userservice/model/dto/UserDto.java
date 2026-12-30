@@ -1,12 +1,10 @@
 package com.arsen.userservice.model.dto;
 
+import com.arsenr.model.enums.ResidencyStatus;
 import com.arsen.userservice.model.enums.UserStatus;
-import jakarta.validation.constraints.Email;
-import lombok.Builder;
+import com.arsenr.model.enums.CountryCode;
 
 import java.util.Date;
-import java.util.HashSet;
-import java.util.Set;
 
 public record UserDto(
         String id,
@@ -18,7 +16,9 @@ public record UserDto(
         Date birthday,
         String cellPhoneNumber,
         UserStatus userStatus,
-        AddressDto address
+        AddressDto address,
+        CountryCode citizenship,
+        ResidencyStatus residencyStatus
 ) {
     public UserDto(String authId,
                    String firstName,
@@ -28,8 +28,10 @@ public record UserDto(
                    Date birthday,
                    String cellPhoneNumber,
                    UserStatus userStatus,
-                   AddressDto address) {
-        this(null, authId, firstName, middleName, lastName, email, birthday, cellPhoneNumber, userStatus, address);
+                   AddressDto address,
+                   CountryCode citizenship,
+                   ResidencyStatus residencyStatus) {
+        this(null, authId, firstName, middleName, lastName, email, birthday, cellPhoneNumber, userStatus, address, citizenship, residencyStatus);
     }
 
     public UserDto(String authId,
@@ -39,7 +41,9 @@ public record UserDto(
                    Date birthday,
                    String cellPhoneNumber,
                    UserStatus userStatus,
-                   AddressDto address) {
-        this(null, authId, firstName, "", lastName, email, birthday, cellPhoneNumber, userStatus, address);
+                   AddressDto address,
+                   CountryCode citizenship,
+                   ResidencyStatus residencyStatus) {
+        this(null, authId, firstName, "", lastName, email, birthday, cellPhoneNumber, userStatus, address, citizenship, residencyStatus);
     }
 }

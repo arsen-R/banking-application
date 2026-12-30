@@ -1,6 +1,8 @@
 package com.arsen.userservice.model.request;
 
+import com.arsenr.model.enums.ResidencyStatus;
 import com.arsenr.component.annotation.CellPhoneNumber;
+import com.arsenr.model.enums.CountryCode;
 import com.arsenr.model.request.AddressRequest;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.Valid;
@@ -27,13 +29,32 @@ public record CreateUserRequest(
         String cellPhoneNumber,
         @Valid
         @NotNull(message = "The address is required")
-        AddressRequest address
+        AddressRequest address,
+        @NotNull(message = "The citizenship is required")
+        CountryCode citizenship,
+        @NotNull(message = "The residency status is required")
+        ResidencyStatus residencyStatus
 ) {
-    public CreateUserRequest(String firstName, String lastName, String email, Date birthday, String cellPhoneNumber, AddressRequest address) {
-        this("", firstName, "", lastName, email, birthday, cellPhoneNumber, address);
+    public CreateUserRequest(String firstName,
+                             String lastName,
+                             String email,
+                             Date birthday,
+                             String cellPhoneNumber,
+                             AddressRequest address,
+                             CountryCode citizenship,
+                             ResidencyStatus residencyStatus) {
+        this("", firstName, "", lastName, email, birthday, cellPhoneNumber, address, citizenship, residencyStatus);
     }
 
-    public CreateUserRequest(String firstName, String middleName, String lastName, String email, Date birthday, String cellPhoneNumber, AddressRequest address) {
-        this("", firstName, middleName, lastName, email, birthday, cellPhoneNumber, address);
+    public CreateUserRequest(String firstName,
+                             String middleName,
+                             String lastName,
+                             String email,
+                             Date birthday,
+                             String cellPhoneNumber,
+                             AddressRequest address,
+                             CountryCode citizenship,
+                             ResidencyStatus residencyStatus) {
+        this("", firstName, middleName, lastName, email, birthday, cellPhoneNumber, address, citizenship, residencyStatus);
     }
 }

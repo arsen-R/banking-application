@@ -17,6 +17,7 @@ import com.arsen.userservice.repository.UserRepository;
 import com.arsen.userservice.util.DateUtil;
 import com.arsenr.model.enums.CountryCode;
 import com.arsenr.model.enums.HomeType;
+import com.arsenr.model.enums.ResidencyStatus;
 import com.arsenr.model.enums.StateCode;
 import com.arsenr.model.request.AddressRequest;
 import org.junit.jupiter.api.Test;
@@ -58,22 +59,30 @@ class UserServiceImplTest {
                 new User(UUID.randomUUID().toString(), "Wei", "Chen", "weichen1989@example.test",
                         DateUtil.asDate(LocalDate.of(1989, 1, 12)), "+17502277201",
                         UserStatus.ACTIVE,
-                        new Address("5828 Park Blvd", "Colorado Springs", "El Paso County", "80903", StateCode.CO, CountryCode.US, HomeType.HOME)
+                        new Address("5828 Park Blvd", "Colorado Springs", "El Paso County", "80903", StateCode.CO, CountryCode.US, HomeType.HOME),
+                        CountryCode.US,
+                        ResidencyStatus.US_CITIZEN
                 ),
                 new User(UUID.randomUUID().toString(), "Maria", "Rodriguez", "maria.rodriguez@example.test",
                         DateUtil.asDate(LocalDate.of(1987, 8, 12)), "+12149872654",
                         UserStatus.ACTIVE,
-                        new Address("4630 Madison Ave", "Dallas", "Dallas County", "75201", StateCode.TX, CountryCode.US, HomeType.HOME)
+                        new Address("4630 Madison Ave", "Dallas", "Dallas County", "75201", StateCode.TX, CountryCode.US, HomeType.HOME),
+                        CountryCode.CO,
+                        ResidencyStatus.TEMPORARY_RESIDENT
                 ),
                 new User(UUID.randomUUID().toString(), "Sofia", "Rossi", "sofia.rossi@example.test",
                         DateUtil.asDate(LocalDate.of(1996, 10, 26)), "+17922962139",
                         UserStatus.ACTIVE,
-                        new Address("6648 Lincoln St", "Apt 9090", "Chicago", "Cook County", "60601", StateCode.IL, CountryCode.US, HomeType.MAILING)
+                        new Address("6648 Lincoln St", "Apt 9090", "Chicago", "Cook County", "60601", StateCode.IL, CountryCode.US, HomeType.MAILING),
+                        CountryCode.UK,
+                        ResidencyStatus.US_CITIZEN
                 ),
                 new User(UUID.randomUUID().toString(), "Jack", "Jordan", "Griffin",
                         "jack.jordan.griffin@example.test", DateUtil.asDate(LocalDate.of(1967, 7, 30)),
                         "+13674796820", UserStatus.ACTIVE,
-                        new Address("4273 Main St", "Seattle", "Dallas County", "98101", StateCode.WA, CountryCode.US, HomeType.PRINCIPAL_OFFICE)
+                        new Address("4273 Main St", "Seattle", "Dallas County", "98101", StateCode.WA, CountryCode.US, HomeType.PRINCIPAL_OFFICE),
+                        CountryCode.US,
+                        ResidencyStatus.US_CITIZEN
                 )
         );
         Page<User> userPage = new PageImpl<>(users, PageRequest.of(page, pageSize), users.size());
@@ -119,13 +128,17 @@ class UserServiceImplTest {
                 DateUtil.asDate(LocalDate.of(2002, 1, 12)),
                 "+12125550124",
                 UserStatus.ACTIVE,
-                new Address("6327 Park Blvd", "Chicago", "Cook County", "60601", StateCode.IL, CountryCode.US, HomeType.MAILING)
+                new Address("6327 Park Blvd", "Chicago", "Cook County", "60601", StateCode.IL, CountryCode.US, HomeType.MAILING),
+                CountryCode.US,
+                ResidencyStatus.US_CITIZEN
         );
 
         UserDto userDto = new UserDto(authId, "Morgan", "Vera", "morgan.vera1993@example.com",
                 DateUtil.asDate(LocalDate.of(2002, 1, 12)), "+12125550124",
                 UserStatus.ACTIVE,
-                new AddressDto("6327 Park Blvd", "Chicago", "Cook County", "60601", StateCode.IL, CountryCode.US, HomeType.MAILING)
+                new AddressDto("6327 Park Blvd", "Chicago", "Cook County", "60601", StateCode.IL, CountryCode.US, HomeType.MAILING),
+                CountryCode.US,
+                ResidencyStatus.US_CITIZEN
         );
 
         when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
@@ -174,13 +187,17 @@ class UserServiceImplTest {
         String authId = UUID.randomUUID().toString();
         User user = new User(authId, "Liam", "James", "Carter", "liam.carter01@example.com", DateUtil.asDate(LocalDate.of(1994, 9, 25)), "+12025550101",
                 UserStatus.ACTIVE,
-                new Address("1184 Washington Ave", "Miami", "Miami-Dade County", "33101", StateCode.FL, CountryCode.US, HomeType.PRINCIPAL_OFFICE)
+                new Address("1184 Washington Ave", "Miami", "Miami-Dade County", "33101", StateCode.FL, CountryCode.US, HomeType.PRINCIPAL_OFFICE),
+                CountryCode.US,
+                ResidencyStatus.US_CITIZEN
         );
         UserDto userDto = new UserDto(authId, "Liam", "James", "Carter", "liam.carter01@example.com",
                 DateUtil.asDate(LocalDate.of(1994, 9, 25)),
                 "+12025550101",
                 UserStatus.ACTIVE,
-                new AddressDto("1184 Washington Ave", "Miami", "Miami-Dade County", "33101", StateCode.FL, CountryCode.US, HomeType.PRINCIPAL_OFFICE)
+                new AddressDto("1184 Washington Ave", "Miami", "Miami-Dade County", "33101", StateCode.FL, CountryCode.US, HomeType.PRINCIPAL_OFFICE),
+                CountryCode.US,
+                ResidencyStatus.US_CITIZEN
         );
 
         when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
@@ -236,20 +253,27 @@ class UserServiceImplTest {
 
         CreateUserRequest createUserRequest = new CreateUserRequest(authId, "Emily", "Sophia", "Ramirez", "emily.ramirez24@example.com",
                 DateUtil.asDate(LocalDate.of(1994, 12, 2)), "+12025550124",
-                new AddressRequest("5207 Cedar Ave", "Rockford", "Winnebago County", "61101", StateCode.IL, CountryCode.US, HomeType.HOME));
+                new AddressRequest("5207 Cedar Ave", "Rockford", "Winnebago County", "61101", StateCode.IL, CountryCode.US, HomeType.HOME),
+                CountryCode.UK,
+                ResidencyStatus.PERMANENT_RESIDENT
+        );
 
         Address address = new Address("5207 Cedar Ave", "Rockford", "Winnebago County", "61101", StateCode.IL, CountryCode.US, HomeType.HOME);
 
         User user = new User(authId, "Emily", "Sophia", "Ramirez", "emily.ramirez24@example.com",
                 DateUtil.asDate(LocalDate.of(1994, 12, 2)), "+12025550124",
                 UserStatus.ACTIVE,
-                address
+                address,
+                CountryCode.UK,
+                ResidencyStatus.PERMANENT_RESIDENT
         );
 
         UserDto userDto = new UserDto(authId, "Emily", "Sophia", "Ramirez",
                 "emily.ramirez24@example.com", DateUtil.asDate(LocalDate.of(1994, 12, 2)),
                 "+12025550124", UserStatus.ACTIVE,
-                new AddressDto("5207 Cedar Ave", "Rockford", "Winnebago County", "61101", StateCode.IL, CountryCode.US, HomeType.HOME));
+                new AddressDto("5207 Cedar Ave", "Rockford", "Winnebago County", "61101", StateCode.IL, CountryCode.US, HomeType.HOME),
+                CountryCode.US,
+                ResidencyStatus.US_CITIZEN);
 
         when(userRepository.existsByAuthId(authId)).thenReturn(false);
         when(userRepository.existsByEmail(createUserRequest.email())).thenReturn(false);
@@ -285,7 +309,9 @@ class UserServiceImplTest {
         CreateUserRequest createUserRequest = new CreateUserRequest(authId, "Lucas", "", "William",
                 "lucas.turner09@example.com", DateUtil.asDate(LocalDate.of(1984, 2, 25)),
                 "+12025550109",
-                new AddressRequest("5828 Park Blvd", "Colorado Springs", "El Paso County", "80903", StateCode.CO, CountryCode.US, HomeType.HOME)
+                new AddressRequest("5828 Park Blvd", "Colorado Springs", "El Paso County", "80903", StateCode.CO, CountryCode.US, HomeType.HOME),
+                CountryCode.UK,
+                ResidencyStatus.US_CITIZEN
         );
 
         when(userRepository.existsByEmail(createUserRequest.email())).thenReturn(true);
@@ -303,7 +329,9 @@ class UserServiceImplTest {
         CreateUserRequest createUserRequest = new CreateUserRequest(authId, "Amelia", "", "Hayes",
                 "amelia.hayes@example.com", DateUtil.asDate(LocalDate.of(2003, 1, 27)),
                 "+16029985279",
-                new AddressRequest("3025 Madison Ave", "Phoenix", "Maricopa County", "85001", StateCode.AZ, CountryCode.US, HomeType.HOME)
+                new AddressRequest("3025 Madison Ave", "Phoenix", "Maricopa County", "85001", StateCode.AZ, CountryCode.US, HomeType.HOME),
+                CountryCode.UK,
+                ResidencyStatus.TEMPORARY_RESIDENT
         );
         when(userRepository.existsByAuthId(authId)).thenReturn(true);
 
@@ -321,20 +349,26 @@ class UserServiceImplTest {
         UserUpdateRequest userUpdateRequest = new UserUpdateRequest(
                 "Ava", "", "Gray", "avagray1971@example.com",
                 DateUtil.asDate(LocalDate.of(1971, 1, 23)), "+1 (626) 256-3621",
-                new AddressRequest("7016 Madison Ave", "Los Angeles", "Los Angeles County", "90001", StateCode.CA, CountryCode.US, HomeType.HOME)
+                new AddressRequest("7016 Madison Ave", "Los Angeles", "Los Angeles County", "90001", StateCode.CA, CountryCode.US, HomeType.HOME),
+                CountryCode.US,
+                ResidencyStatus.US_CITIZEN
 
         );
 
         User user = new User(userId, authId, "Ava", "", "Gray", "avagray1971@example.com",
                 DateUtil.asDate(LocalDate.of(1971, 1, 23)), "+1 (626) 256-3621",
                 UserStatus.ACTIVE,
-                new Address("7016 Madison Ave", "Los Angeles", "Los Angeles County", "90001", StateCode.CA, CountryCode.US, HomeType.HOME)
+                new Address("7016 Madison Ave", "Los Angeles", "Los Angeles County", "90001", StateCode.CA, CountryCode.US, HomeType.HOME),
+                CountryCode.US,
+                ResidencyStatus.US_CITIZEN
         );
 
         UserDto userDto = new UserDto(userId, authId, "Ava", "", "Gray", "avagray1971@example.com",
                 DateUtil.asDate(LocalDate.of(1971, 1, 23)), "+1 (626) 256-3621",
                 UserStatus.ACTIVE,
-                new AddressDto("7016 Madison Ave", "Los Angeles", "Los Angeles County", "90001", StateCode.CA, CountryCode.US, HomeType.HOME));
+                new AddressDto("7016 Madison Ave", "Los Angeles", "Los Angeles County", "90001", StateCode.CA, CountryCode.US, HomeType.HOME),
+                CountryCode.US,
+                ResidencyStatus.US_CITIZEN);
 
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
@@ -367,7 +401,9 @@ class UserServiceImplTest {
         UserUpdateRequest userUpdateRequest = new UserUpdateRequest(
                 "Liam", "Reese", "Howard", "liamhoward1980@example.com",
                 DateUtil.asDate(LocalDate.of(1980, 7, 13)), "+1 (626) 710-8686",
-                new AddressRequest("8769 Park Blvd", "Sacramento", "Sacramento County", "95814", StateCode.CA, CountryCode.US, HomeType.HOME)
+                new AddressRequest("8769 Park Blvd", "Sacramento", "Sacramento County", "95814", StateCode.CA, CountryCode.US, HomeType.HOME),
+                CountryCode.US,
+                ResidencyStatus.US_CITIZEN
         );
 
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
@@ -385,7 +421,9 @@ class UserServiceImplTest {
         User user = new User(userId, authId, "Zoe", "", "Phillips", "zoephillips1978@example.com",
                 DateUtil.asDate(LocalDate.of(1978, 3, 6)), "+1 (624) 256-3621",
                 UserStatus.ACTIVE,
-                new Address("4445 Lakeview Dr", "Buffalo", "Erie County", "11201", StateCode.NY, CountryCode.US, HomeType.HOME)
+                new Address("4445 Lakeview Dr", "Buffalo", "Erie County", "11201", StateCode.NY, CountryCode.US, HomeType.HOME),
+                CountryCode.UK,
+                ResidencyStatus.TEMPORARY_RESIDENT
         );
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
@@ -403,7 +441,9 @@ class UserServiceImplTest {
         User user = new User(userId, authId, "Jacob", "", "Ward", "jacobward1964@example.com",
                 DateUtil.asDate(LocalDate.of(1964, 7, 18)), "+1 (813) 848-8973",
                 UserStatus.ACTIVE,
-                new Address("4102 Pine St", "Tampa", "Hillsborough County", "33602", StateCode.FL, CountryCode.US, HomeType.HOME)
+                new Address("4102 Pine St", "Tampa", "Hillsborough County", "33602", StateCode.FL, CountryCode.US, HomeType.HOME),
+                CountryCode.US,
+                ResidencyStatus.US_CITIZEN
         );
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
@@ -457,13 +497,17 @@ class UserServiceImplTest {
         User user = new User(userId, authId, "Ava", "", "Gray", "avagray1971@example.com",
                 DateUtil.asDate(LocalDate.of(1971, 1, 23)), "+1 (626) 256-3621",
                 UserStatus.SUSPENDED,
-                new Address("7016 Madison Ave", "Los Angeles", "Los Angeles County", "90001", StateCode.CA, CountryCode.US, HomeType.HOME)
+                new Address("7016 Madison Ave", "Los Angeles", "Los Angeles County", "90001", StateCode.CA, CountryCode.US, HomeType.HOME),
+                CountryCode.UK,
+                ResidencyStatus.PERMANENT_RESIDENT
         );
 
         UserDto userDto = new UserDto(userId, authId, "Ava", "", "Gray", "avagray1971@example.com",
                 DateUtil.asDate(LocalDate.of(1971, 1, 23)), "+1 (626) 256-3621",
                 UserStatus.SUSPENDED,
-                new AddressDto("7016 Madison Ave", "Los Angeles", "Los Angeles County", "90001", StateCode.CA, CountryCode.US, HomeType.HOME));
+                new AddressDto("7016 Madison Ave", "Los Angeles", "Los Angeles County", "90001", StateCode.CA, CountryCode.US, HomeType.HOME),
+                CountryCode.UK,
+                ResidencyStatus.PERMANENT_RESIDENT);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
         when(userRepository.saveAndFlush(user)).thenReturn(user);
