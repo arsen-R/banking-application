@@ -1,6 +1,6 @@
 package com.arsen.authservice.controller;
 
-import com.arsen.authservice.model.request.RegisterUserRequest;
+import com.arsen.authservice.model.request.RegisterIndividualCustomerRequest;
 import com.arsen.authservice.model.response.JwtResponse;
 import com.arsen.authservice.service.AuthService;
 import jakarta.validation.Valid;
@@ -21,8 +21,8 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<JwtResponse> registerUser(@Valid @RequestBody RegisterUserRequest registerUserRequest) {
-        var result = authService.registerUser(registerUserRequest);
+    public ResponseEntity<JwtResponse> registerIndividualCustomer(@Valid @RequestBody RegisterIndividualCustomerRequest registerIndividualCustomerRequest) {
+        var result = authService.registerIndividualCustomer(registerIndividualCustomerRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(result);
     }
 }

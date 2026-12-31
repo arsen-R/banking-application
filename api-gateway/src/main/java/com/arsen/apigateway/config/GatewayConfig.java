@@ -27,6 +27,9 @@ public class GatewayConfig {
                 .route("auth-service", r -> r.path("/api/v1/auth/**")
                         .filters(f -> f.filter(filter.apply(new JwtAuthenticationFilter.Config().setPublicEndpoints(PUBLIC_ENDPOINTS))))
                         .uri("lb://auth-service"))
+                .route("customer-service", r -> r.path("/api/v1/customer/**")
+                        .filters(f -> f.filter(filter.apply(new JwtAuthenticationFilter.Config().setPublicEndpoints(PUBLIC_ENDPOINTS))))
+                        .uri("lb://customer-service"))
                 .build();
     }
 }

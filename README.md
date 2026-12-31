@@ -23,7 +23,7 @@ This project demonstrate backend engineering patterns including:
 |**api-gateway**|8281|API Gateway for routing requests.|
 |**discovery-service**|8761|Service registry/discovery (Netflix Eureka)|
 |**auth-service**|8081|User authentication and authorization service.|
-|**user-service**|8082|User Management Service.|
+|**individualCustomer-service**|8082|User Management Service.|
 
 ## Tech Stack
 - Java 21+
@@ -46,7 +46,7 @@ cd banking-application
 1) Run Eureka Server
 2) Run Config Server
 3) Run Gateway
-4) Run other services (auth-service, user-service, etc.)
+4) Run other services (auth-service, individualCustomer-service, etc.)
 
 ## Future Improvements
 - Containerize application with Docker
